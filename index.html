@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lakeview 3D</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Lakeview 3D"><meta property="og:image" content="https://uriasalpha.github.io/lakeview3d/thumb.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Lakeview 3D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#f3a25a">
+<meta name="claude:search" content="Lakeview 3D is a true-to-scale 3D model of a lakeside camp property in Kansas, with measured terrain, buildings, roads and trees. Orbit it, walk through it, place new buildings and fields, check slopes and dirt work, measure distances, and simulate capture the flag, tag and walking drills. A site planner, digital twin and game simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="splash"><img src="icon-512.png" alt="Cedar Chapel beside the lake"><strong>Lakeview 3D</strong><span>Walking up to the chapel</span></div>
+<canvas id="view" aria-label="3D view of the camp"></canvas>
+<div id="labels"></div>
+<header><h1>Lakeview 3D</h1><p id="where">Loading the terrain</p></header>
+<nav id="cams" aria-label="View">
+  <button id="v-orbit" aria-pressed="true">Orbit</button><button id="v-top">Top down</button><button id="v-walk">Walk</button>
+</nav>
+<div id="pad" hidden><button data-k="w" aria-label="Forward">▲</button><button data-k="a" aria-label="Left">◀</button><button data-k="s" aria-label="Back">▼</button><button data-k="d" aria-label="Right">▶</button></div>
+<div id="hint" role="status"></div>
+<aside id="panel">
+  <div id="tabs" role="tablist">
+    <button role="tab" data-t="look" aria-selected="true">Look</button><button role="tab" data-t="plan" aria-selected="false">Plan</button><button role="tab" data-t="play" aria-selected="false">Games</button>
+    <button id="fold" aria-label="Collapse panel" aria-expanded="true">–</button>
+  </div>
+  <section id="t-look">
+    <label>Time of day <output id="o-time"></output><input type="range" id="time" min="300" max="1290" step="5" value="1080"></label>
+    <label>Day of year <output id="o-day"></output><input type="range" id="day" min="1" max="365" value="172"></label>
+    <label>Lake level <output id="o-lake"></output><input type="range" id="lake" min="1866" max="1900" step="0.5" value="1871.5"></label>
+    <p class="note">The scan caught the lake at about 1,871 ft. Full pool is 1,893 ft.</p>
+    <div class="checks">
+      <label><input type="checkbox" id="s-labels" checked> Labels</label>
+      <label><input type="checkbox" id="s-trees" checked> Trees</label>
+      <label><input type="checkbox" id="s-leaves" checked> Leaves on</label>
+      <label><input type="checkbox" id="s-contour"> 2 ft contours</label>
+      <label><input type="checkbox" id="s-slope"> Slope colors</label>
+    </div>
+    <div id="slopekey" hidden><i style="background:#3d8f5f"></i>under 5%<i style="background:#e3c14a"></i>5–10%<i style="background:#e07b32"></i>10–20%<i style="background:#b3261e"></i>over 20%</div>
+    <h2>Go to</h2><div id="places"></div>
+    <details><summary>What is measured and what is guessed</summary>
+      <p>Measured from the USGS 2015 laser scan: ground shape, building positions, roof heights and shapes, tree positions and sizes, and the cross.</p>
+      <p>Taken from a newer USDA aerial photo: ground colors, roof colors, the pool, the courts, and things built after the scan. Those are the newer dining hall, the climbing tower and its shelter. Their heights are estimates.</p>
+      <p>Guessed: wall colors, windows, doors, tree species, cabin numbers and hall names. Click a building to rename it. No property line or zip line is shown.</p>
+      <p>Buildings, roads and place data © OpenStreetMap contributors and Overture Maps Foundation. Terrain: USGS 3DEP. Photo: USDA NAIP.</p></details>
+  </section>
+  <section id="t-plan" hidden>
+    <div class="row"><select id="plan" aria-label="Plan"></select><button id="p-new">New</button><button id="p-del">Delete</button></div>
+    <div class="row"><input id="p-name" aria-label="Plan name" maxlength="60"><button id="undo" disabled>Undo</button></div>
+    <h2>Add</h2><div id="adds" class="grid"></div>
+    <h2>Check the site</h2><div class="grid"><button data-tool="measure">Measure</button><button data-tool="see">What can be seen</button><button data-tool="walkmap">Walking times</button><button id="clear">Clear overlay</button></div>
+    <div id="info"></div>
+    <div class="row"><button id="p-save">Export plan</button><label class="btn">Import plan<input type="file" id="p-load" accept=".json" hidden></label></div>
+    <p class="note" id="saved"></p>
+  </section>
+  <section id="t-play" hidden>
+    <div class="row" id="games"><button data-g="ctf" aria-pressed="true">Capture the flag</button><button data-g="tag" aria-pressed="false">Infection tag</button><button data-g="gather" aria-pressed="false">Gather drill</button></div>
+    <p id="g-about"></p><div id="g-form"></div>
+    <div class="row"><button id="g-run" class="go">Start</button><button id="g-reset">Reset</button><select id="g-speed" aria-label="Speed"><option value="1">1× speed</option><option value="4" selected>4× speed</option><option value="12">12× speed</option></select></div>
+    <div id="g-stats" aria-live="off"></div>
+    <button id="g-batch">Play 40 games and compare</button><div id="g-result"></div>
+    <p class="note">Simulated players follow simple rules, so use results to compare layouts, not to predict a real game.</p>
+  </section>
+</aside>
+<script src="three.min.js"></script>
+<script src="data.js"></script><script src="sim.js"></script><script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
